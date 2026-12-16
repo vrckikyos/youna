@@ -119,6 +119,23 @@ h1{margin:8px 0 20px;font-family:'Jua',sans-serif;font-weight:400;font-size:clam
 .done button{padding:12px 22px;border:2px solid var(--brown);border-radius:999px;background:transparent;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--brown)}
 [hidden]{display:none!important}
 
+/* replies (유나의 답장) */
+.replies-wrap{margin-top:56px}
+.replies-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px}
+.replies-head h3{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:28px}
+.replies-head p{margin:0;font-size:14px;color:var(--muted)}
+.replies{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.rp{padding:22px;border-radius:22px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.rp-q small{display:block;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--mint-d)}
+.rp-q p{margin:0;font-size:15px;line-height:1.65;color:var(--brown);white-space:pre-wrap;word-break:break-word}
+.rp-a{display:flex;gap:10px;align-items:flex-start}
+.rp-a img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top;background:var(--mint-bg);flex-shrink:0}
+.rp-a div{padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--mint-bg)}
+.rp-a b{display:block;margin-bottom:2px;font-size:13px;color:var(--mint-d)}
+.rp-a p{margin:0;font-size:14px;line-height:1.65;color:var(--brown-t);white-space:pre-wrap;word-break:break-word}
+.rp-more{margin-top:18px;text-align:center}
+.rp-more button{padding:12px 22px;border:2px solid var(--brown);border-radius:999px;background:transparent;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--brown)}
+
 /* youtube */
 .yt-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px}
 .yt-head p.sub{margin:0;font-size:15px;color:var(--muted)}
@@ -294,6 +311,18 @@ footer .copy{width:100%;font-size:13px;color:var(--muted)}
   </div>
 </section>
 
+<section id="replies" class="wrap replies-wrap" hidden style="padding-bottom:88px">
+  <div class="replies-head">
+    <div>
+      <p class="eyebrow">YUNA'S REPLY</p>
+      <h3>유나의 답장</h3>
+    </div>
+    <p>유나가 방송이 끝나면 하루에 한 번 읽고 답장을 써요.</p>
+  </div>
+  <div id="replyList" class="replies"></div>
+  <div class="rp-more"><button id="replyMore" type="button" hidden>답장 더 보기</button></div>
+</section>
+
 <section id="youtube" class="bg-sand">
   <div class="wrap sec">
     <div class="yt-head">
@@ -462,6 +491,26 @@ footer .copy{width:100%;font-size:13px;color:var(--muted)}
   });
   modal.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeVideo(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeVideo(); });
+
+  // 유나의 답장 (구글 시트에서 '공개'에 체크된 답장만)
+  (function () {
+    var sec = document.getElementById('replies'), list = document.getElementById('replyList'), more = document.getElementById('replyMore');
+    var all = [], shown = 0, STEP = 6;
+    function md(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Number(m[2]) + '월 ' + Number(m[3]) + '일' : ''; }
+    function card(r) {
+      return '<article class="rp"><div class="rp-q"><small>' + esc(r.name) + ' 님 · ' + esc(r.type) + (md(r.date) ? ' · ' + md(r.date) : '') + '</small><p>' + esc(r.text) + '</p></div>' +
+        '<div class="rp-a"><img src="img/youna_bust.png" alt=""><div><b>유나</b><p>' + esc(r.reply) + '</p></div></div></article>';
+    }
+    function showMore() {
+      list.insertAdjacentHTML('beforeend', all.slice(shown, shown + STEP).map(card).join(''));
+      shown = Math.min(all.length, shown + STEP); more.hidden = shown >= all.length;
+    }
+    more.addEventListener('click', showMore);
+    fetch(API + '?action=replies').then(function (r) { return r.json(); }).then(function (j) {
+      if (!Array.isArray(j.replies) || !j.replies.length) return;
+      all = j.replies; sec.hidden = false; showMore();
+    }).catch(function () {});
+  })();
 
   // 유나에게 가르쳐 주기
   var form = document.getElementById('teachForm'), done = document.getElementById('teachDone');

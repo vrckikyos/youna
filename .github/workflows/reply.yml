@@ -1,0 +1,51 @@
+# AI 유나가 '유나에게 가르쳐 주세요'에 온 글에 답글을 답니다.
+# - 유나 방송이 끝나면 "방송 상태 갱신"이 이 작업을 불러요 (하루 한 번).
+# - 방송이 없는 날도 밤 11시 40분에 한 번 확인해요 (그날 아직 안 했으면).
+# 수동 실행: Actions 탭 → "유나 답글 달기" → Run workflow
+name: 유나 답글 달기
+
+on:
+  schedule:
+    - cron: "40 14 * * *" # 23:40 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "오늘 이미 했어도 다시 실행 (1 = 예)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reply
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 준비
+        run: pip install --quiet anthropic
+
+      - name: 답글 쓰기
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          YOUNA_SCRIPT_SECRET: ${{ secrets.YOUNA_SCRIPT_SECRET }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: python scripts/reply.py
+
+      - name: 기록 저장
+        run: |
+          if [ -z "$(git status --porcelain -- reply-state.json)" ]; then echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reply-state.json
+          git commit -m "유나 답글 기록"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

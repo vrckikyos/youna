@@ -2,6 +2,12 @@
   "_설명": "방송 상태와 유튜브 영상을 자동으로 가져올 채널. chzzk=치지직 채널 ID, youtube=유튜브 채널 ID(UC로 시작), soop=SOOP 아이디(없으면 빈 칸).",
   "videoChannels": [],
   "creators": [
-    { "name": "유나", "soop": "", "chzzk": "b76426e6fd76cae78f78b1912d27a6f3", "youtube": "UCbO3D5YXgBJQtPIcLyXV2LQ" }
-  ]
+    {
+      "name": "유나",
+      "soop": "",
+      "chzzk": "b76426e6fd76cae78f78b1912d27a6f3",
+      "youtube": "UCbO3D5YXgBJQtPIcLyXV2LQ"
+    }
+  ],
+  "scriptUrl": ""
 }

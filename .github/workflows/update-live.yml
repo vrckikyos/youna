@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write
 
 concurrency:
   group: update-live
@@ -47,3 +48,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+      - name: 방송이 끝났으면 유나 답글 달기 실행
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git pull --rebase --quiet || true
+          if python3 scripts/should-reply.py; then
+            echo "방송 종료 확인 → 답글 달기 실행"
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/reply.yml/dispatches" -f ref=main
+          else
+            echo "답글 달기 필요 없음"
+          fi
