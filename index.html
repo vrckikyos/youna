@@ -141,6 +141,20 @@ h1{margin:8px 0 20px;font-family:'Jua',sans-serif;font-weight:400;font-size:clam
 .track.shorts .th span{font-size:18px}
 .track.shorts b{font-size:14px}
 
+/* video player (영상 카드를 누르면 페이지 안에서 재생) */
+.vmodal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
+.vmodal-bg{position:absolute;inset:0;background:rgba(59,42,34,.82);backdrop-filter:blur(6px)}
+.vmodal-box{position:relative;width:min(960px,100%);background:#fff;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.vframe{aspect-ratio:16/9;background:#000;border-radius:20px 20px 0 0;overflow:hidden}
+.vframe iframe{width:100%;height:100%;border:0;display:block}
+.vmodal.is-short .vmodal-box{width:min(380px,100%,calc((100vh - 200px) * 9 / 16))}
+.vmodal.is-short .vframe{aspect-ratio:9/16}
+.vmodal-info{padding:14px 20px 18px}
+.vmodal-info h3{margin:0;font-size:17px;line-height:1.5;color:var(--brown)}
+.vmodal-close{position:absolute;top:-52px;right:0;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--brown);font-size:18px;font-weight:700;cursor:pointer}
+.vmodal-close:hover{background:var(--mint-bg)}
+body.modal-open{overflow:hidden}
+
 footer{background:var(--mint-bg);border-top:1px solid #CDE6DE}
 footer .wrap{padding-top:48px;padding-bottom:48px;display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
 footer .fl b{display:block;margin-bottom:6px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:26px;color:var(--mint-d)}
@@ -155,6 +169,7 @@ footer .copy{width:100%;font-size:13px;color:var(--muted)}
   .h2{font-size:32px}
   .sec{padding-top:64px;padding-bottom:64px}
   .about{padding-top:64px;padding-bottom:64px}
+  .vmodal{padding:64px 10px 10px}
 }
 </style>
 </head>
@@ -175,7 +190,6 @@ footer .copy{width:100%;font-size:13px;color:var(--muted)}
     <a href="#youtube">유튜브</a>
   </div>
   <div class="nav-r">
-    <a class="btn-dark" href="https://chzzk.naver.com/b76426e6fd76cae78f78b1912d27a6f3" target="_blank" rel="noopener">방송 보러가기</a>
     <span id="live" class="live" title="지금은 방송 중이 아니에요" aria-label="현재 방송 중이 아님"><span class="dot"></span>LIVE</span>
   </div>
 </nav>
@@ -312,6 +326,15 @@ footer .copy{width:100%;font-size:13px;color:var(--muted)}
 </section>
 </main>
 
+<div id="vmodal" class="vmodal" hidden role="dialog" aria-modal="true" aria-labelledby="vmodalTitle">
+  <div class="vmodal-bg" data-close></div>
+  <div class="vmodal-box">
+    <button class="vmodal-close" type="button" aria-label="닫기" data-close>✕</button>
+    <div id="vframe" class="vframe"></div>
+    <div class="vmodal-info"><h3 id="vmodalTitle"></h3></div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <div class="fl"><b>YOUNA</b><p>인간 세상을 배우는 AI 스트리머</p></div>
@@ -380,7 +403,7 @@ footer .copy{width:100%;font-size:13px;color:var(--muted)}
   function card(v, short) {
     var id = String(v.id || '').replace(/[^A-Za-z0-9_-]/g, '');
     var url = /^https:\/\/www\.youtube\.com\//.test(v.url || '') ? v.url : 'https://www.youtube.com/watch?v=' + id;
-    return '<a class="vid" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+    return '<a class="vid" href="' + esc(url) + '" target="_blank" rel="noopener" data-id="' + id + '" data-title="' + esc(v.title) + '"' + (short ? ' data-short' : '') + '>' +
       '<div class="th"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"></div>' +
       '<b>' + esc(v.title) + '</b>' + (short ? '' : '<small>' + esc(fmt(v.published)) + '</small>') + '</a>';
   }
@@ -410,6 +433,35 @@ footer .copy{width:100%;font-size:13px;color:var(--muted)}
       t.scrollBy({ left: Number(b.dataset.dir) * t.clientWidth * 0.8, behavior: 'smooth' });
     });
   });
+
+  // 영상 카드를 누르면 유튜브로 넘어가지 않고 페이지 안에서 바로 재생
+  var modal = document.getElementById('vmodal'), frame = document.getElementById('vframe'), lastFocus = null;
+  function openVideo(a) {
+    lastFocus = a;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube.com/embed/' + a.dataset.id + '?autoplay=1&rel=0&playsinline=1';
+    f.title = a.dataset.title;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    frame.innerHTML = ''; frame.appendChild(f);
+    document.getElementById('vmodalTitle').textContent = a.dataset.title;
+    modal.classList.toggle('is-short', a.hasAttribute('data-short'));
+    modal.hidden = false; document.body.classList.add('modal-open');
+    modal.querySelector('.vmodal-close').focus();
+  }
+  function closeVideo() {
+    if (modal.hidden) return;
+    frame.innerHTML = ''; // 재생 멈춤
+    modal.hidden = true; document.body.classList.remove('modal-open');
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.vid[data-id]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // Ctrl+클릭은 유튜브 새 탭으로
+    e.preventDefault(); openVideo(a);
+  });
+  modal.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeVideo(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeVideo(); });
 
   // 유나에게 가르쳐 주기
   var form = document.getElementById('teachForm'), done = document.getElementById('teachDone');
