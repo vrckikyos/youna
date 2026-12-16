@@ -1,1 +1,4 @@
-{"_설명":"자동 생성 파일 (scripts/update-live.ps1). 직접 고치지 마세요.","sessions":[]}
+{
+  "_설명": "끝난 방송 기록 (한국 시간). 자동 생성 파일 (scripts/update-live.ps1). approx=true 는 종료 시각이 최대 10~20분 오차가 있는 추정값.",
+  "sessions": []
+}
