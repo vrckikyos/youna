@@ -1,5 +1,20 @@
 {
-  "updatedAt": "2026-12-16T13:24:31+09:00",
-  "source": "rss",
-  "videos": []
+  "updatedAt": "2026-12-16T14:21:34+09:00",
+  "source": "api",
+  "videos": [
+    {
+      "id": "k4sAgSLeT_4",
+      "title": "AI는 인간세상이 궁금해요",
+      "channel": "유나",
+      "short": false,
+      "publishedAt": "2026-12-16T04:23:25Z"
+    },
+    {
+      "id": "oFvnkANcJbk",
+      "title": "너와 나! AI 유나YOUNA 1월 2일 데뷔!",
+      "channel": "유나",
+      "short": false,
+      "publishedAt": "2026-12-15T06:06:40Z"
+    }
+  ]
 }
