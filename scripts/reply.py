@@ -99,8 +99,10 @@ def http_json(url, data=None):
 
 
 def main():
-    if not URL or not SECRET or not os.environ.get("ANTHROPIC_API_KEY"):
-        print("설정이 아직 없어요 (channels.json scriptUrl / YOUNA_SCRIPT_SECRET / ANTHROPIC_API_KEY). 건너뜀.")
+    missing = [n for n, v in [("channels.json scriptUrl", URL), ("YOUNA_SCRIPT_SECRET", SECRET),
+                              ("ANTHROPIC_API_KEY", os.environ.get("ANTHROPIC_API_KEY"))] if not v]
+    if not URL or not SECRET:
+        print("설정이 아직 없어요: " + ", ".join(missing) + ". 건너뜀.")
         return 0
 
     state = load_state()
@@ -112,7 +114,10 @@ def main():
     if pending is None:
         print("Apps Script 응답이 이상해요 (비밀번호 확인 필요).")
         return 1
-    print(f"답글을 기다리는 글: {len(pending)}개")
+    print(f"시트 연결 OK. 답글을 기다리는 글: {len(pending)}개")
+    if "ANTHROPIC_API_KEY" in missing:
+        print("ANTHROPIC_API_KEY 가 없어서 답글은 쓰지 않아요. GitHub Secret 이름을 확인해 주세요.")
+        return 0
 
     if pending:
         client = anthropic.Anthropic()
