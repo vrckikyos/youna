@@ -121,7 +121,6 @@ def main():
 
     if pending:
         api_key = os.environ["ANTHROPIC_API_KEY"].strip()  # 붙여 넣을 때 섞인 빈칸·줄바꿈 제거
-        print("API 키 형식: " + ("정상 (sk-ant-api 로 시작)" if api_key.startswith("sk-ant-api") else "이상함 (sk-ant-api 로 시작하지 않음)"))
         client = anthropic.Anthropic(api_key=api_key)
         posts = [{"row": p["row"], "nickname": p["name"], "category": p["type"], "text": p["text"]} for p in pending]
         try:
