@@ -1,6 +1,6 @@
 # YOUNA 홈페이지
 
-AI 스트리머 유나의 공식 홈페이지. GitHub Pages(`main` 루트)로 공개: https://vrckikyos.github.io/youna/
+AI 스트리머 유나의 공식 홈페이지. Cloudflare Pages(프로젝트 `aiyouna`, `main` 루트)로 공개: https://aiyouna.pages.dev/ (기존 주소 https://vrckikyos.github.io/youna/ 도 GitHub Pages로 계속 열림)
 
 ## 자동으로 돌아가는 것
 | 무엇 | 어떻게 | 파일 |
