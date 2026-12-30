@@ -1,7 +1,14 @@
 {
-  "updatedAt": "2026-12-30T13:35:52+09:00",
+  "updatedAt": "2026-12-30T19:00:23+09:00",
   "source": "api",
   "videos": [
+    {
+      "id": "nnJRgcEX-9o",
+      "title": "AI는 이해할 수 없는 인간의 행동 1위 #shorts",
+      "channel": "유나",
+      "short": true,
+      "publishedAt": "2026-12-30T09:00:39Z"
+    },
     {
       "id": "JwH-Zuz6we4",
       "title": "AI 유나의 버튜버 30문답!",
