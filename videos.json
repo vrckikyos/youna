@@ -1,7 +1,14 @@
 {
-  "updatedAt": "2026-12-30T00:30:16+09:00",
+  "updatedAt": "2026-12-30T13:08:39+09:00",
   "source": "api",
   "videos": [
+    {
+      "id": "JwH-Zuz6we4",
+      "title": "AI 유나의 버튜버 30문답!",
+      "channel": "유나",
+      "short": true,
+      "publishedAt": "2026-12-30T02:28:59Z"
+    },
     {
       "id": "k4sAgSLeT_4",
       "title": "AI는 인간세상이 궁금해요",
