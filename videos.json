@@ -1,7 +1,14 @@
 {
-  "updatedAt": "2027-01-01T00:29:12+09:00",
+  "updatedAt": "2027-01-01T13:09:47+09:00",
   "source": "api",
   "videos": [
+    {
+      "id": "NjnvPtF54m4",
+      "title": "데뷔 하루 전, AI에게 이상한 일이 생겼다 #shorts",
+      "channel": "유나",
+      "short": true,
+      "publishedAt": "2027-01-01T03:00:24Z"
+    },
     {
       "id": "PLvOkp3EygQ",
       "title": "AI가 절대 못 푸는 인간의 말 #shorts",
