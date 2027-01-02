@@ -1,7 +1,14 @@
 {
-  "updatedAt": "2027-01-02T00:30:17+09:00",
+  "updatedAt": "2027-01-02T12:59:40+09:00",
   "source": "api",
   "videos": [
+    {
+      "id": "5DzWTB_8rOM",
+      "title": "AI 버튜버의 페이셜 테스트, 필살기까지! #shorts",
+      "channel": "유나",
+      "short": true,
+      "publishedAt": "2027-01-02T03:00:01Z"
+    },
     {
       "id": "NjnvPtF54m4",
       "title": "데뷔 하루 전, AI에게 이상한 일이 생겼다 #shorts",
